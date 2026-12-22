@@ -47,20 +47,35 @@ SYMBOL_SETS = {
 
 
 class Settings:
+
     def __init__(self):
         self.fps = 60
+        self.reset_defaults()
 
+    def reset_defaults(self):
         self.palette_index = 0
         self.symbol_index = 0
 
         self.speed = 1.0
         self.density = 0.70
-        self.complexity = 0.50
         self.randomness = 0.025
         self.font_size = 22
 
         self.min_trail = 6
         self.max_trail = 18
+
+    def randomize(self):
+        self.palette_index = random.randrange(len(PALETTES))
+        self.symbol_index = random.randrange(len(SYMBOL_SETS))
+
+        self.speed = round(random.uniform(0.4, 3.0), 1)
+        self.density = round(random.uniform(0.15, 1.0), 2)
+        self.randomness = round(random.uniform(0.0, 0.12), 3)
+
+        self.font_size = random.choice([14, 16, 18, 20, 22, 24, 26, 28, 30, 32])
+
+        self.min_trail = random.randint(3, 12)
+        self.max_trail = random.randint(self.min_trail + 4, 35)
 
     @property
     def palette_name(self):

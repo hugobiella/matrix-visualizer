@@ -20,48 +20,45 @@ class HUD:
             "TRAIL LENGTH",
         ]
 
-        self.buttons = {}
-
     def handle_event(self, event):
-
-        if not self.visible:
-            return None
-
-        if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
-
-            for action, rect in self.buttons.items():
-
-                if rect.collidepoint(event.pos):
-                    return action
-
         return None
 
     def draw(self, surface, settings, paused):
-
-        self.buttons.clear()
 
         if not self.visible:
             return
 
         width = 350
-        height = 390
+        height = 490
 
         panel_x = 20
         panel_y = 20
 
+        base = settings.palette["base"]
+        head = settings.palette["head"]
+        background = settings.palette["background"]
+
         panel = pygame.Surface((width, height), pygame.SRCALPHA)
 
-        panel.fill((0, 8, 2, 225))
+        panel.fill((*background, 225))
 
-        pygame.draw.rect(panel, (0, 120, 40, 220), (0, 0, width, height), 1)
+        border_color = tuple(int(channel * 0.65) for channel in base)
 
-        title = self.title_font.render("MATRIX CONTROL", True, (0, 255, 65))
+        label_color = tuple(int(channel * 0.55 + 255 * 0.0) for channel in base)
+
+        accent_color = tuple(
+            int(channel * 0.75 + head[i] * 0.25) for i, channel in enumerate(base)
+        )
+
+        pygame.draw.rect(panel, (*border_color, 220), (0, 0, width, height), 1)
+
+        title = self.title_font.render("MATRIX CONTROL", True, base)
 
         panel.blit(title, (16, 14))
 
         status = "PAUSED" if paused else "ONLINE"
 
-        status_text = self.font.render(status, True, (120, 255, 140))
+        status_text = self.font.render(status, True, head)
 
         panel.blit(status_text, (16, 48))
 
@@ -83,48 +80,49 @@ class HUD:
 
             if selected:
 
-                pygame.draw.rect(
-                    panel, (0, 75, 25, 180), (9, y - 4, width - 18, 27), border_radius=4
-                )
+                selection_surface = pygame.Surface((width - 18, 27), pygame.SRCALPHA)
 
-                pygame.draw.rect(panel, (0, 255, 65), (9, y - 4, 3, 27))
+                selection_surface.fill((*base, 35))
 
-            color = (0, 255, 65) if selected else (120, 180, 130)
+                panel.blit(selection_surface, (9, y - 4))
+
+                pygame.draw.rect(panel, base, (9, y - 4, 3, 27))
+
+            color = base if selected else label_color
 
             label = self.font.render(name, True, color)
 
-            value_text = self.font.render(value, True, (0, 255, 65))
+            value_text = self.font.render(value, True, base)
 
             panel.blit(label, (20, y))
 
             panel.blit(value_text, (width - value_text.get_width() - 18, y))
 
-        pygame.draw.line(panel, (0, 100, 35), (12, 302), (width - 12, 302))
+        pygame.draw.line(panel, (*border_color, 220), (12, 302), (width - 12, 302))
 
-        button_data = [("randomize", "R  RANDOMIZE"), ("reset", "D  RESET DEFAULTS")]
+        shortcuts_title = self.font.render("KEYBOARD SHORTCUTS", True, base)
 
-        button_width = 154
-        button_height = 34
+        panel.blit(shortcuts_title, (16, 316))
 
-        for i, (action, label) in enumerate(button_data):
+        shortcuts = [
+            ("R", "RANDOMIZE"),
+            ("G", "NEW SEED"),
+            ("D", "RESET DEFAULTS"),
+            ("TAB", "HIDE HUD"),
+            ("SPACE", "PAUSE / UNPAUSE"),
+            ("ESC", "QUIT"),
+        ]
 
-            x = 14 + i * 164
-            y = 316
+        for i, (key, action) in enumerate(shortcuts):
 
-            rect = pygame.Rect(x, y, button_width, button_height)
+            y = 346 + i * 23
 
-            self.buttons[action] = rect.move(panel_x, panel_y)
+            key_text = self.font.render(key, True, label_color)
 
-            pygame.draw.rect(panel, (0, 65, 25, 220), rect, border_radius=4)
+            action_text = self.font.render(action, True, base)
 
-            pygame.draw.rect(panel, (0, 150, 55), rect, 1, border_radius=4)
+            panel.blit(key_text, (20, y))
 
-            text = self.font.render(label, True, (0, 255, 65))
-
-            panel.blit(text, (x + (button_width - text.get_width()) // 2, y + 9))
-
-        footer = self.font.render("TAB: HIDE  |  G: NEW SEED", True, (0, 180, 45))
-
-        panel.blit(footer, (16, 365))
+            panel.blit(action_text, (width - action_text.get_width() - 18, y))
 
         surface.blit(panel, (panel_x, panel_y))

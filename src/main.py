@@ -6,14 +6,11 @@ from matrix import Matrix
 from controls import handle_key, execute_action
 from hud import HUD
 
+TRAIL_ALPHA = 55
 
-def create_fade(size, background):
 
-    fade = pygame.Surface(size)
-    fade.set_alpha(45)
-    fade.fill(background)
-
-    return fade
+def create_fade(size):
+    return pygame.Surface(size, pygame.SRCALPHA)
 
 
 def main():
@@ -37,8 +34,11 @@ def main():
     fullscreen = True
     paused = False
     running = True
+    trails_enabled = True
 
-    fade = create_fade(screen.get_size(), settings.palette["background"])
+    previous_palette = settings.palette_name
+
+    fade = create_fade(screen.get_size())
 
     screen.fill(settings.palette["background"])
 
@@ -53,14 +53,22 @@ def main():
 
             if event.type == pygame.KEYDOWN:
 
+                if event.key == pygame.K_b:
+
+                    if not getattr(event, "repeat", False):
+
+                        trails_enabled = not trails_enabled
+
+                        screen.fill(settings.palette["background"])
+
+                    continue
+
                 action = handle_key(event, settings, matrix, hud)
 
                 if action == "pause":
-
                     paused = not paused
 
                 elif action == "exit":
-
                     running = False
 
                 elif action == "fullscreen":
@@ -68,11 +76,9 @@ def main():
                     fullscreen = not fullscreen
 
                     if fullscreen:
-
                         screen = pygame.display.set_mode((0, 0), pygame.FULLSCREEN)
 
                     else:
-
                         info = pygame.display.Info()
 
                         screen = pygame.display.set_mode(
@@ -81,15 +87,11 @@ def main():
                         )
 
                     matrix = Matrix(*screen.get_size(), settings)
-
-                    fade = create_fade(
-                        screen.get_size(), settings.palette["background"]
-                    )
+                    fade = create_fade(screen.get_size())
 
                     screen.fill(settings.palette["background"])
 
                 elif action in ("randomize", "reset", "seed"):
-
                     execute_action(action, settings, matrix)
 
             if event.type == pygame.MOUSEBUTTONDOWN:
@@ -97,7 +99,6 @@ def main():
                 action = hud.handle_event(event)
 
                 if action:
-
                     execute_action(action, settings, matrix)
 
             if event.type == pygame.VIDEORESIZE and not fullscreen:
@@ -105,16 +106,27 @@ def main():
                 screen = pygame.display.set_mode(event.size, pygame.RESIZABLE)
 
                 matrix = Matrix(*screen.get_size(), settings)
-
-                fade = create_fade(screen.get_size(), settings.palette["background"])
+                fade = create_fade(screen.get_size())
 
                 screen.fill(settings.palette["background"])
 
+        if settings.palette_name != previous_palette:
+
+            screen.fill(settings.palette["background"])
+
+            previous_palette = settings.palette_name
+
         if not paused:
 
-            fade.fill(settings.palette["background"])
+            if trails_enabled:
 
-            screen.blit(fade, (0, 0))
+                fade.fill((*settings.palette["background"], TRAIL_ALPHA))
+
+                screen.blit(fade, (0, 0))
+
+            else:
+
+                screen.fill(settings.palette["background"])
 
             matrix.update()
             matrix.draw(screen)

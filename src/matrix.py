@@ -49,7 +49,7 @@ class Drop:
                 color = palette["head"]
 
             else:
-                intensity = max(10, int(255 * (1 - i / self.length)))
+                intensity = max(45, int(255 * (1 - i / self.length)))
 
                 color = tuple(
                     int(channel * intensity / 255) for channel in palette["base"]

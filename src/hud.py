@@ -29,7 +29,7 @@ class HUD:
             return
 
         width = 350
-        height = 490
+        height = 515
 
         panel_x = 20
         panel_y = 20
@@ -44,11 +44,7 @@ class HUD:
 
         border_color = tuple(int(channel * 0.65) for channel in base)
 
-        label_color = tuple(int(channel * 0.55 + 255 * 0.0) for channel in base)
-
-        accent_color = tuple(
-            int(channel * 0.75 + head[i] * 0.25) for i, channel in enumerate(base)
-        )
+        label_color = tuple(int(channel * 0.55) for channel in base)
 
         pygame.draw.rect(panel, (*border_color, 220), (0, 0, width, height), 1)
 
@@ -108,6 +104,7 @@ class HUD:
             ("R", "RANDOMIZE"),
             ("G", "NEW SEED"),
             ("D", "RESET DEFAULTS"),
+            ("B", "TOGGLE TRAILS"),
             ("TAB", "HIDE HUD"),
             ("SPACE", "PAUSE / UNPAUSE"),
             ("ESC", "QUIT"),
